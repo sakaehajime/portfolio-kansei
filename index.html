@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>やきいも — ひらけ、AI。</title>
+<meta name="description" content="AIの力で、あなたの「やりたい」を形にします。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8f6ff;
+  --white:#fff;
+  --text:#1e1340;
+  --text2:#4a4166;
+  --text3:#8a82a0;
+  --purple:#7c5cfc;
+  --pink:#ff6b9d;
+  --yellow:#ffc947;
+  --mint:#47d4b0;
+  --blue:#4da0ff;
+  --orange:#ff8a50;
+  --radius:20px;
+  --sans:'Noto Sans JP','Inter',system-ui,sans-serif;
+  --inter:'Inter','Noto Sans JP',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--sans);background:var(--bg);color:var(--text2);line-height:1.9;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+
+/* ========== FLOATING BALLS ========== */
+.ball{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+  filter:blur(1px);opacity:.5;
+}
+.ball-1{width:200px;height:200px;background:var(--purple);top:-60px;right:-40px;opacity:.12}
+.ball-2{width:140px;height:140px;background:var(--pink);top:30%;left:-50px;opacity:.1}
+.ball-3{width:100px;height:100px;background:var(--yellow);bottom:20%;right:5%;opacity:.15}
+.ball-4{width:180px;height:180px;background:var(--mint);bottom:-40px;left:10%;opacity:.08}
+
+/* ========== NAV ========== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:16px 0;
+  transition:all .4s;
+}
+.nav.scrolled{
+  background:rgba(248,246,255,.92);
+  backdrop-filter:blur(16px);
+  box-shadow:0 2px 20px rgba(124,92,252,.08);
+}
+.nav-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  max-width:1100px;margin:0 auto;padding:0 32px;
+}
+.nav-logo{
+  font-family:var(--inter);font-size:1.2rem;font-weight:800;
+  color:var(--purple);letter-spacing:-.02em;
+}
+.nav-links{display:flex;gap:28px}
+.nav-links a{
+  font-size:.8rem;font-weight:500;color:var(--text3);
+  transition:color .3s;
+}
+.nav-links a:hover{color:var(--purple)}
+
+/* ========== HERO ========== */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  position:relative;overflow:hidden;padding:120px 32px 80px;
+}
+.hero-inner{
+  max-width:1100px;margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+}
+.hero-text{position:relative;z-index:1}
+.hero-badge{
+  display:inline-block;padding:6px 20px;border-radius:50px;
+  background:rgba(124,92,252,.1);color:var(--purple);
+  font-size:.75rem;font-weight:700;letter-spacing:.08em;
+  margin-bottom:24px;
+  opacity:0;animation:popIn .6s .2s forwards;
+}
+.hero-title{
+  font-size:clamp(2.2rem,5vw,3.6rem);
+  font-weight:900;color:var(--text);
+  line-height:1.2;margin-bottom:24px;
+  letter-spacing:-.02em;
+  opacity:0;animation:popIn .6s .4s forwards;
+}
+.hero-title .accent{
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-desc{
+  font-size:1rem;color:var(--text2);line-height:2;
+  margin-bottom:36px;max-width:420px;
+  opacity:0;animation:popIn .6s .6s forwards;
+}
+.hero-buttons{
+  display:flex;gap:12px;flex-wrap:wrap;
+  opacity:0;animation:popIn .6s .8s forwards;
+}
+@keyframes popIn{
+  from{opacity:0;transform:translateY(20px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.hero-visual{
+  position:relative;z-index:1;
+  border-radius:var(--radius);overflow:hidden;
+  box-shadow:0 24px 60px rgba(124,92,252,.15);
+  opacity:0;animation:popIn .8s .5s forwards;
+}
+.hero-visual img{width:100%;display:block}
+/* Decorative circles on hero */
+.hero-deco{position:absolute;border-radius:50%;z-index:0}
+.deco-1{width:300px;height:300px;background:rgba(124,92,252,.08);top:-80px;left:-100px}
+.deco-2{width:200px;height:200px;background:rgba(255,107,157,.08);bottom:-60px;right:-60px}
+.deco-3{width:80px;height:80px;background:var(--yellow);opacity:.2;top:20%;right:10%;animation:float 6s ease-in-out infinite}
+.deco-4{width:50px;height:50px;background:var(--mint);opacity:.25;bottom:30%;left:45%;animation:float 5s ease-in-out 1s infinite}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-20px)}
+}
+
+/* ========== BTN ========== */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 36px;border-radius:50px;
+  font-size:.88rem;font-weight:700;font-family:var(--sans);
+  border:none;cursor:pointer;transition:all .3s;
+}
+.btn-grad{
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  color:#fff;box-shadow:0 4px 20px rgba(124,92,252,.3);
+}
+.btn-grad:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(124,92,252,.4)}
+.btn-light{
+  background:var(--white);color:var(--purple);
+  border:2px solid rgba(124,92,252,.2);
+}
+.btn-light:hover{border-color:var(--purple);transform:translateY(-3px)}
+
+/* ========== SECTION ========== */
+.sec{max-width:1100px;margin:0 auto;padding:100px 32px;position:relative;z-index:1}
+.sec-header{text-align:center;margin-bottom:64px}
+.sec-badge{
+  display:inline-block;padding:5px 18px;border-radius:50px;
+  font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:16px;
+}
+.sec-badge.purple{background:rgba(124,92,252,.1);color:var(--purple)}
+.sec-badge.pink{background:rgba(255,107,157,.1);color:var(--pink)}
+.sec-badge.mint{background:rgba(71,212,176,.1);color:var(--mint)}
+.sec-badge.yellow{background:rgba(255,201,71,.15);color:#b8860b}
+.sec-badge.blue{background:rgba(77,160,255,.1);color:var(--blue)}
+.sec-title{
+  font-size:clamp(1.6rem,3.5vw,2.4rem);
+  font-weight:900;color:var(--text);
+  line-height:1.3;letter-spacing:-.01em;
+}
+.sec-lead{font-size:.95rem;color:var(--text2);margin-top:16px;max-width:500px;margin-left:auto;margin-right:auto}
+
+/* ========== REVEAL ========== */
+.rv{opacity:0;transform:translateY(36px);transition:all .7s cubic-bezier(.25,1,.5,1)}
+.rv.visible{opacity:1;transform:translateY(0)}
+.rv-d1{transition-delay:.1s}.rv-d2{transition-delay:.2s}.rv-d3{transition-delay:.3s}
+
+/* ========== 3 PILLARS ========== */
+.pillars{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+}
+.pillar{
+  background:var(--white);border-radius:var(--radius);
+  padding:40px 28px;text-align:center;
+  border:2px solid transparent;
+  transition:all .4s;position:relative;overflow:hidden;
+}
+.pillar::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  border-radius:var(--radius) var(--radius) 0 0;
+}
+.pillar:nth-child(1)::before{background:linear-gradient(90deg,var(--purple),var(--blue))}
+.pillar:nth-child(2)::before{background:linear-gradient(90deg,var(--pink),var(--orange))}
+.pillar:nth-child(3)::before{background:linear-gradient(90deg,var(--mint),var(--yellow))}
+.pillar:hover{
+  transform:translateY(-8px);
+  box-shadow:0 16px 48px rgba(124,92,252,.1);
+  border-color:rgba(124,92,252,.12);
+}
+.pillar-emoji{font-size:2.4rem;margin-bottom:16px}
+.pillar-word{
+  font-size:1.5rem;font-weight:900;color:var(--text);
+  margin-bottom:4px;letter-spacing:.02em;
+}
+.pillar-en{font-size:.7rem;font-weight:600;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px}
+.pillar p{font-size:.85rem;color:var(--text2);line-height:1.9}
+
+/* ========== SERVICES ========== */
+.sv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.sv{
+  background:var(--white);border-radius:var(--radius);
+  padding:32px 28px;display:flex;gap:20px;align-items:flex-start;
+  transition:all .4s;border:1px solid rgba(124,92,252,.06);
+}
+.sv:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(124,92,252,.08)}
+.sv-icon{
+  width:48px;height:48px;border-radius:14px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;
+}
+.sv h3{font-size:.98rem;font-weight:700;color:var(--text);margin-bottom:6px}
+.sv p{font-size:.82rem;color:var(--text2);line-height:1.8}
+
+/* ========== WORKS ========== */
+.works-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.wk{
+  background:var(--white);border-radius:var(--radius);
+  overflow:hidden;transition:all .4s;
+  border:1px solid rgba(124,92,252,.06);
+}
+.wk:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(124,92,252,.1)}
+.wk-img{
+  height:200px;background-position:center;background-size:cover;
+  position:relative;
+}
+.wk-img::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 60%,rgba(30,19,64,.4));
+}
+.wk-num{
+  position:absolute;top:16px;left:20px;z-index:1;
+  font-family:var(--inter);font-size:.68rem;font-weight:800;
+  color:#fff;background:var(--purple);
+  padding:4px 14px;border-radius:50px;
+}
+.wk-body{padding:24px 24px 28px}
+.wk-body h3{font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:8px}
+.wk-body p{font-size:.82rem;color:var(--text2);line-height:1.9;margin-bottom:16px}
+.wk-tags{display:flex;flex-wrap:wrap;gap:6px}
+.wk-tag{
+  padding:3px 12px;border-radius:50px;
+  background:rgba(124,92,252,.06);
+  font-size:.68rem;font-weight:600;color:var(--purple);
+}
+
+/* ========== FULLBLEED ========== */
+.fullbleed{
+  width:100%;height:50vh;min-height:320px;
+  background-position:center;background-size:cover;
+  position:relative;z-index:1;
+  border-radius:0;
+}
+.fullbleed-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(124,92,252,.6),rgba(255,107,157,.4));
+  display:flex;align-items:center;justify-content:center;
+}
+.fullbleed-text{
+  font-size:clamp(1.4rem,3.5vw,2.2rem);
+  font-weight:900;color:#fff;text-align:center;
+  letter-spacing:.04em;line-height:1.5;
+  text-shadow:0 2px 20px rgba(0,0,0,.15);
+}
+
+/* ========== FLOW ========== */
+.flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.fl{
+  text-align:center;background:var(--white);
+  border-radius:var(--radius);padding:32px 20px;
+  transition:all .4s;
+}
+.fl:hover{transform:translateY(-6px);box-shadow:0 12px 36px rgba(124,92,252,.08)}
+.fl-num{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  color:#fff;font-family:var(--inter);font-size:1.1rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;
+}
+.fl h4{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:6px}
+.fl p{font-size:.78rem;color:var(--text3);line-height:1.8}
+
+/* ========== TOOLS ========== */
+.tools-sec{
+  text-align:center;padding:72px 32px;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  position:relative;z-index:1;
+}
+.tools-label{font-size:.7rem;font-weight:700;letter-spacing:.2em;color:rgba(255,255,255,.6);margin-bottom:24px}
+.tools-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px;margin:0 auto}
+.tl{
+  padding:8px 22px;border-radius:50px;
+  background:rgba(255,255,255,.15);
+  font-size:.82rem;font-weight:600;color:#fff;
+  backdrop-filter:blur(4px);
+  transition:all .3s;
+}
+.tl:hover{background:rgba(255,255,255,.3);transform:scale(1.05)}
+
+/* ========== CONTACT ========== */
+.contact{text-align:center;padding:100px 32px;position:relative;z-index:1}
+.contact h2{
+  font-size:clamp(1.4rem,3vw,2rem);
+  font-weight:900;color:var(--text);margin-bottom:12px;
+}
+.contact p{font-size:.9rem;color:var(--text2);margin-bottom:40px}
+.contact-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.social-row{display:flex;gap:12px;justify-content:center}
+.soc{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--white);border:2px solid rgba(124,92,252,.12);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .3s;
+}
+.soc:hover{background:var(--purple);border-color:var(--purple)}
+.soc:hover svg{color:#fff}
+.soc svg{width:18px;height:18px;color:var(--text3);transition:color .3s}
+
+/* ========== FOOTER ========== */
+.footer{
+  padding:32px;text-align:center;
+  font-size:.72rem;color:var(--text3);
+  position:relative;z-index:1;
+}
+
+/* ========== RESPONSIVE ========== */
+@media(max-width:900px){
+  .nav-links{display:none}
+  .hero-inner{grid-template-columns:1fr}
+  .hero-visual{max-width:480px}
+  .pillars{grid-template-columns:1fr}
+  .sv-grid{grid-template-columns:1fr}
+  .works-grid{grid-template-columns:1fr}
+  .flow-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .sec{padding:72px 20px}
+  .flow-grid{grid-template-columns:1fr}
+  .hero{padding:100px 20px 60px}
+  .contact-buttons{flex-direction:column;align-items:center}
+}
+</style>
+</head>
+<body>
+
+<!-- Floating decorative balls -->
+<div class="ball ball-1"></div>
+<div class="ball ball-2"></div>
+<div class="ball ball-3"></div>
+<div class="ball ball-4"></div>
+
+<!-- ========== NAV ========== -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="nav-logo">yakiimo.</a>
+    <div class="nav-links">
+      <a href="#concept">コンセプト</a>
+      <a href="#services">できること</a>
+      <a href="#works">制作実績</a>
+      <a href="#contact">お問い合わせ</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="top">
+  <div class="hero-deco deco-1"></div>
+  <div class="hero-deco deco-2"></div>
+  <div class="hero-deco deco-3"></div>
+  <div class="hero-deco deco-4"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="hero-badge">AI Creative Partner</span>
+      <h1 class="hero-title">ひらけ、<span class="accent">AI</span>。</h1>
+      <p class="hero-desc">AIの力で、あなたの「やりたい」を形にします。業務自動化から動画制作・Web制作まで、アイデアを現実に。</p>
+      <div class="hero-buttons">
+        <a href="#services" class="btn btn-grad">できること を見る</a>
+        <a href="#contact" class="btn btn-light">お問い合わせ</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="images/hero-3d.jpg" alt="">
+    </div>
+  </div>
+</section>
+
+<!-- ========== CONCEPT / 3 PILLARS ========== -->
+<section class="sec" id="concept">
+  <div class="sec-header rv">
+    <span class="sec-badge purple">Concept</span>
+    <h2 class="sec-title">AIとの協働、3つの柱</h2>
+  </div>
+  <div class="pillars">
+    <div class="pillar rv">
+      <div class="pillar-emoji">💡</div>
+      <div class="pillar-word">おもう</div>
+      <div class="pillar-en">Think</div>
+      <p>お客様の課題を一緒に考え、「こうしたい」を言葉にするところから始めます。</p>
+    </div>
+    <div class="pillar rv rv-d1">
+      <div class="pillar-emoji">🛠️</div>
+      <div class="pillar-word">つくる</div>
+      <div class="pillar-en">Create</div>
+      <p>AIツールを駆使して、アイデアを実際に動く成果物として形にします。</p>
+    </div>
+    <div class="pillar rv rv-d2">
+      <div class="pillar-emoji">🔗</div>
+      <div class="pillar-word">つなぐ</div>
+      <div class="pillar-en">Connect</div>
+      <p>制作物をSNSやWebに展開し、あなたのビジネスと世界をつなぎます。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FULLBLEED ========== -->
+<div class="fullbleed rv" style="background-image:url('images/neon-abstract.jpg')">
+  <div class="fullbleed-overlay">
+    <p class="fullbleed-text">エンジニアではない。<br>だからこそ、伝わるものをつくれる。</p>
+  </div>
+</div>
+
+<!-- ========== SERVICES ========== -->
+<section class="sec" id="services">
+  <div class="sec-header rv">
+    <span class="sec-badge pink">Services</span>
+    <h2 class="sec-title">できること</h2>
+    <p class="sec-lead">AIを活用して、幅広い制作と自動化に対応します。</p>
+  </div>
+  <div class="sv-grid">
+    <div class="sv rv">
+      <div class="sv-icon" style="background:rgba(124,92,252,.1)">🤖</div>
+      <div>
+        <h3>AI業務自動化</h3>
+        <p>手作業の繰り返しをAIで自動化。作業時間を大幅に短縮します。</p>
+      </div>
+    </div>
+    <div class="sv rv rv-d1">
+      <div class="sv-icon" style="background:rgba(255,107,157,.1)">🎬</div>
+      <div>
+        <h3>SNS動画制作・自動投稿</h3>
+        <p>AI音声・AI音楽を活用したショート動画の制作から自動投稿まで。</p>
+      </div>
+    </div>
+    <div class="sv rv">
+      <div class="sv-icon" style="background:rgba(71,212,176,.1)">🌐</div>
+      <div>
+        <h3>Webサイト制作</h3>
+        <p>LPやポートフォリオサイトをAIと協働で制作。レスポンシブ対応。</p>
+      </div>
+    </div>
+    <div class="sv rv rv-d1">
+      <div class="sv-icon" style="background:rgba(255,201,71,.15)">💬</div>
+      <div>
+        <h3>チャットBot開発</h3>
+        <p>Discord BotなどのチャットBot開発。AI連携機能も実装可能。</p>
+      </div>
+    </div>
+    <div class="sv rv">
+      <div class="sv-icon" style="background:rgba(77,160,255,.1)">🔍</div>
+      <div>
+        <h3>Webスクレイピング</h3>
+        <p>Playwrightを使ったデータ収集の自動化。定期実行にも対応。</p>
+      </div>
+    </div>
+    <div class="sv rv rv-d1">
+      <div class="sv-icon" style="background:rgba(255,138,80,.1)">🧩</div>
+      <div>
+        <h3>Chrome拡張機能開発</h3>
+        <p>ブラウザ拡張機能の企画から開発まで対応。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== WORKS ========== -->
+<section class="sec" id="works">
+  <div class="sec-header rv">
+    <span class="sec-badge mint">Works</span>
+    <h2 class="sec-title">制作実績</h2>
+    <p class="sec-lead">すべてAIとの協働で生まれた成果物です。</p>
+  </div>
+  <div class="works-grid">
+    <a href="https://github.com/manntera/chat-agent-bridge" target="_blank" rel="noopener" class="wk rv">
+      <div class="wk-img" style="background-image:url('images/creative-tools.jpg')">
+        <span class="wk-num">01</span>
+      </div>
+      <div class="wk-body">
+        <h3>Discord &times; AI連携Bot</h3>
+        <p>スマホからClaude Code CLIを操作。マルチエージェント・会話巻き戻し機能を搭載。</p>
+        <div class="wk-tags"><span class="wk-tag">TypeScript</span><span class="wk-tag">Discord.js</span><span class="wk-tag">Claude Code</span></div>
+      </div>
+    </a>
+    <div class="wk rv rv-d1">
+      <div class="wk-img" style="background-image:url('images/retro-tech.jpg')">
+        <span class="wk-num">02</span>
+      </div>
+      <div class="wk-body">
+        <h3>SNSショート動画 全自動パイプライン</h3>
+        <p>記事URLから、AI音声 → 動画生成 → YouTube Shorts・TikTokへの自動投稿まで。</p>
+        <div class="wk-tags"><span class="wk-tag">Python</span><span class="wk-tag">ffmpeg</span><span class="wk-tag">YouTube API</span></div>
+      </div>
+    </div>
+    <div class="wk rv">
+      <div class="wk-img" style="background-image:url('images/coding-mac.jpg')">
+        <span class="wk-num">03</span>
+      </div>
+      <div class="wk-body">
+        <h3>NotebookLM自動化ツール</h3>
+        <p>Webスクレイピング → NotebookLMに自動取込。ノートブック作成・スライド生成まで。</p>
+        <div class="wk-tags"><span class="wk-tag">Python</span><span class="wk-tag">Playwright</span><span class="wk-tag">NotebookLM</span></div>
+      </div>
+    </div>
+    <div class="wk rv rv-d1">
+      <div class="wk-img" style="background-image:url('images/creative-desk.jpg')">
+        <span class="wk-num">04</span>
+      </div>
+      <div class="wk-body">
+        <h3>ポートフォリオサイト</h3>
+        <p>このサイト自体もClaude Codeで制作。デザイン・レスポンシブすべてAIの力で完成。</p>
+        <div class="wk-tags"><span class="wk-tag">HTML</span><span class="wk-tag">CSS</span><span class="wk-tag">Claude Code</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TOOLS ========== -->
+<section class="tools-sec rv">
+  <p class="tools-label">AI Tools</p>
+  <div class="tools-list">
+    <span class="tl">Claude Code</span>
+    <span class="tl">Gemini</span>
+    <span class="tl">NotebookLM</span>
+    <span class="tl">SUNO</span>
+    <span class="tl">Canva</span>
+    <span class="tl">Filmora</span>
+    <span class="tl">Playwright</span>
+  </div>
+</section>
+
+<!-- ========== FLOW ========== -->
+<section class="sec">
+  <div class="sec-header rv">
+    <span class="sec-badge yellow">Flow</span>
+    <h2 class="sec-title">お仕事の流れ</h2>
+  </div>
+  <div class="flow-grid">
+    <div class="fl rv"><div class="fl-num">1</div><h4>ヒアリング</h4><p>ご要望・課題を丁寧にお聞きします</p></div>
+    <div class="fl rv rv-d1"><div class="fl-num">2</div><h4>ご提案</h4><p>最適なAIツールと方法をご提案します</p></div>
+    <div class="fl rv rv-d2"><div class="fl-num">3</div><h4>制作</h4><p>AIを活用して迅速に制作します</p></div>
+    <div class="fl rv rv-d3"><div class="fl-num">4</div><h4>納品・サポート</h4><p>納品後の修正にも柔軟に対応します</p></div>
+  </div>
+</section>
+
+<!-- ========== CONTACT ========== -->
+<section class="contact" id="contact">
+  <div class="sec-badge blue rv">Contact</div>
+  <h2 class="rv">まずはお気軽にご相談ください。</h2>
+  <p class="rv">クラウドワークスのメッセージ機能よりお問い合わせいただけます。</p>
+  <div class="contact-buttons rv">
+    <a href="https://crowdworks.jp/public/employees/6084067" target="_blank" rel="noopener" class="btn btn-grad">クラウドワークスで相談する</a>
+  </div>
+  <div class="social-row rv">
+    <a href="https://www.tiktok.com/@yakiimo_315" target="_blank" rel="noopener" class="soc" aria-label="TikTok">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.84a4.83 4.83 0 0 1-1-.15z"/></svg>
+    </a>
+    <a href="https://x.com/yakiimo_ai315" target="_blank" rel="noopener" class="soc" aria-label="X">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+  <p>&copy; 2026 やきいも. All rights reserved.</p>
+</footer>
+
+<script>
+// Nav scroll
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 60));
+
+// Scroll reveal
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
